@@ -106,7 +106,7 @@ class CanvasView(QGraphicsView):
         self.set_zoom(self.zoom * (ZOOM_STEP if delta > 0 else 1 / ZOOM_STEP))
 
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.MiddleButton:
+        if event.button() == Qt.MouseButton.RightButton:
             self._pan_start = event.position()
             self.viewport().setCursor(Qt.CursorShape.ClosedHandCursor)
             event.accept()
@@ -125,7 +125,7 @@ class CanvasView(QGraphicsView):
         self.cursor_moved.emit(snap(self.mapToScene(event.position().toPoint())))
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
-        if event.button() == Qt.MouseButton.MiddleButton and self._pan_start is not None:
+        if event.button() == Qt.MouseButton.RightButton and self._pan_start is not None:
             self._pan_start = None
             self.viewport().unsetCursor()
             event.accept()
