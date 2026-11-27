@@ -1,5 +1,3 @@
-
-
 import logging
 
 
@@ -25,15 +23,15 @@ class ColorFormatter(logging.Formatter):
             record.levelname = levelname
 
 
-handler = logging.StreamHandler()
-handler.setFormatter(ColorFormatter(
+__handler = logging.StreamHandler()
+__handler.setFormatter(ColorFormatter(
     fmt="[%(asctime)s] [%(levelname)s] %(filename)s: %(message)s",
     datefmt=" %Y-%m-%d %H:%M:%S",
 ))
 
 logging.basicConfig(
     level=logging.INFO,
-    handlers=[handler],
+    handlers=[__handler],
 )
 
 log = logging.getLogger(__name__)
