@@ -2,6 +2,8 @@ import argparse
 import sys
 import importlib.metadata
 
+import spicy.app as app
+
 
 PROJECT = "spicy"
 
@@ -17,5 +19,4 @@ def main() -> None:
     args = parser.parse_args()
 
 
-    print("Hello, spicy!")
-    #sys.exit(app.Pinpoint(channel=args.channel).run())
+    sys.exit(app.Pinpoint().run())
