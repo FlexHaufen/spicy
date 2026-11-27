@@ -1,0 +1,17 @@
+id: inductor
+name: Inductor
+category: Passive
+prefix: L
+
+properties:
+  value: 10u
+
+pins:
+  - { name: "1", at: [-30, 0] }
+  - { name: "2", at: [30, 0] }
+
+shapes:
+  - line: [[-30, 0], [-15, 0]]
+  - rect: [-15, -5, 30, 10]
+    fill: true
+  - line: [[15, 0], [30, 0]]

@@ -1,11 +1,14 @@
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QWheelEvent
+from PySide6.QtGui import QColor, QDragEnterEvent, QDragMoveEvent, QDropEvent, QMouseEvent, QPainter, QPen, QWheelEvent
 from PySide6.QtWidgets import QGraphicsScene, QGraphicsView
 
+from spicy.config import GRID_SIZE
 
-GRID_SIZE = 10          # scene units between minor grid lines
+
 MAJOR_EVERY = 5         # every n-th line is a major line
 SCENE_EXTENT = 10_000   # scene spans [-extent, extent] in both axes
+
+COMPONENT_MIME = "application/x-spicy-component"  # drag payload: component id
 
 MIN_ZOOM = 0.1
 MAX_ZOOM = 20.0
@@ -28,7 +31,22 @@ class CircuitScene(QGraphicsScene):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self.setSceneRect(-SCENE_EXTENT, -SCENE_EXTENT, 2 * SCENE_EXTENT, 2 * SCENE_EXTENT)
-        self.show_grid = True   # turned off while exporting
+        self.show_grid = True
+        self.exporting = False  # items hide editor-only decorations (pins, selection) while set
+
+    def next_reference(self, prefix: str) -> str:
+        """Lowest free designator for a prefix, e.g. 'R3'. Empty prefix -> no designator."""
+        if not prefix:
+            return ""
+        used = set()
+        for item in self.items():
+            ref = getattr(item, "ref", "")
+            if ref.startswith(prefix) and ref[len(prefix):].isdigit():
+                used.add(int(ref[len(prefix):]))
+        n = 1
+        while n in used:
+            n += 1
+        return f"{prefix}{n}"
 
     def drawBackground(self, painter: QPainter, rect: QRectF) -> None:
         painter.fillRect(rect, self.BACKGROUND)
@@ -69,6 +87,7 @@ class CanvasView(QGraphicsView):
 
     cursor_moved = Signal(QPointF)  # snapped scene position
     zoom_changed = Signal(float)
+    component_dropped = Signal(str, QPointF)  # component id, snapped scene position
 
     def __init__(self, scene: CircuitScene, parent=None) -> None:
         super().__init__(scene, parent)
@@ -80,6 +99,7 @@ class CanvasView(QGraphicsView):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setDragMode(QGraphicsView.DragMode.RubberBandDrag)
         self.setMouseTracking(True)
+        self.setAcceptDrops(True)
 
         self._pan_start: QPointF | None = None
         self.centerOn(0, 0)
@@ -131,3 +151,27 @@ class CanvasView(QGraphicsView):
             event.accept()
             return
         super().mouseReleaseEvent(event)
+
+    # --- drag & drop from the library -----------------------------------------
+    # Handled here instead of passing to the scene, which would reject drops over empty space.
+
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if event.mimeData().hasFormat(COMPONENT_MIME):
+            event.acceptProposedAction()
+        else:
+            super().dragEnterEvent(event)
+
+    def dragMoveEvent(self, event: QDragMoveEvent) -> None:
+        if event.mimeData().hasFormat(COMPONENT_MIME):
+            event.acceptProposedAction()
+        else:
+            super().dragMoveEvent(event)
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        if not event.mimeData().hasFormat(COMPONENT_MIME):
+            super().dropEvent(event)
+            return
+        component_id = bytes(event.mimeData().data(COMPONENT_MIME)).decode()
+        pos = snap(self.mapToScene(event.position().toPoint()))
+        self.component_dropped.emit(component_id, pos)
+        event.acceptProposedAction()

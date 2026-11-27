@@ -1,0 +1,33 @@
+# Component definition format
+# ---------------------------
+# Coordinates are in canvas units. The grid is 10 units, x points right, y points down.
+# (0, 0) is the component's origin: the point that snaps to the grid when you place or move it.
+# Pins must lie on the grid so wires can connect to them.
+
+id: resistor          # unique key. A user file with the same id replaces this one
+name: Resistor        # shown in the library panel
+category: Passive     # library panel group
+prefix: R             # designator prefix -> R1, R2, ... (leave out for symbols like ground)
+
+# Values stored with each placed instance (not drawn)
+properties:
+  value: 10k
+
+# Connection points. name is optional (defaults to 1, 2, ...)
+pins:
+  - { name: "1", at: [-30, 0] }
+  - { name: "2", at: [30, 0] }
+
+# Drawing primitives. Each entry has exactly one geometry key, plus optional style keys:
+#   line:    [[x, y], [x, y], ...]         open polyline, 2+ points
+#   polygon: [[x, y], [x, y], [x, y], ...] closed shape, 3+ points
+#   rect:    [x, y, width, height]         x, y = top-left corner
+#   circle:  [cx, cy, radius]
+#   arc:     [cx, cy, radius, start, span] angles in degrees, 0 = right (3 o'clock),
+#                                          positive = counter-clockwise on screen
+#   width:   line width (default 1.5)
+#   fill:    true to fill the shape solid (default false)
+shapes:
+  - line: [[-30, 0], [-15, 0]]
+  - rect: [-15, -5, 30, 10]
+  - line: [[15, 0], [30, 0]]

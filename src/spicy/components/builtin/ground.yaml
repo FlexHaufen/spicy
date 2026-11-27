@@ -1,0 +1,11 @@
+id: ground
+name: Ground
+category: Power
+# no prefix: ground symbols get no designator
+
+pins:
+  - { name: GND, at: [0, 0] }
+
+shapes:
+  - line: [[0, 0], [0, 10]]
+  - line: [[-10, 10], [10, 10]]

@@ -1,0 +1,19 @@
+id: capacitor
+name: Capacitor
+category: Passive
+prefix: C
+
+properties:
+  value: 100n
+
+pins:
+  - { name: "1", at: [-20, 0] }
+  - { name: "2", at: [20, 0] }
+
+shapes:
+  - line: [[-20, 0], [-3, 0]]
+  - line: [[-3, -10], [-3, 10]]
+    width: 2
+  - line: [[3, -10], [3, 10]]
+    width: 2
+  - line: [[3, 0], [20, 0]]
