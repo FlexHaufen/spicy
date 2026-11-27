@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = 'spicy'
+version = '1.0.0'
+description = "End-of-line tester for IO-Bricks via CANopen"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "canopen",
+    "halo",
+    "pyserial; sys_platform == 'win32'"
+]
+
+[project.scripts]
+spicy = "spicy.main:main"
