@@ -3,20 +3,17 @@ import sys
 import importlib.metadata
 
 import spicy.app as app
-
-
-PROJECT = "spicy"
+import spicy.config as cfg
 
 
 def main() -> None:
 
     parser = argparse.ArgumentParser(
-        prog=importlib.metadata.metadata(PROJECT)['Name'],
-        description=importlib.metadata.metadata(PROJECT)['Summary']
+        prog=importlib.metadata.metadata(cfg.PROJECT_NAME)['Name'],
+        description=importlib.metadata.metadata(cfg.PROJECT_NAME)['Summary']
     )
 
-    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {importlib.metadata.version(PROJECT)}")
+    parser.add_argument("-v", "--version", action="version", version=f"%(prog)s {importlib.metadata.version(cfg.PROJECT_NAME)}")
     args = parser.parse_args()
 
-
-    sys.exit(app.Pinpoint().run())
+    sys.exit(app.Spicy().run())
